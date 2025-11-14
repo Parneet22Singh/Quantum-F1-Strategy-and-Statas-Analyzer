@@ -1,8 +1,3 @@
-
-### 3. **main.py**  
-This file will act as the entry point for the project and handle the CLI menu.
-
-```python
 from rich.console import Console
 from rich.panel import Panel
 from rich.prompt import Prompt
