@@ -1,53 +1,64 @@
 from rich.console import Console
 from rich.panel import Panel
 from rich.prompt import Prompt
-from f1_utils import load_f1_session, simulate_strategies_full, simulate_strategies_simple
-from session_stats import session_stats
-from visualizations import visualize_session, compare_drivers
-from quantum_simulation import quantum_race_predictor
-from driver_comparison import compare_drivers
 
-def display_menu():
-    console = Console()
+from session_loader import load_f1_session
+from strategy_simulation import simulate_strategies_simple, simulate_strategies_full
+from visualization_tools import session_stats, visualize_session, compare_drivers
+from quantum_tools import quantum_race_predictor
+
+console = Console()
+
+def main_menu():
     console.print(Panel.fit(
-        "[bold white]Select an Option[/bold white]\n"
-        "1️⃣  Simulate Pit Strategies (Realistic Monte-Carlo)\n"
-        "2️⃣  Simulate Pit Strategies (Simple quick)\n"
-        "3️⃣  View Session Stats\n"
-        "4️⃣  Visualize Fastest Laps\n"
-        "5️⃣  Explore Session Attributes\n"
-        "6️⃣  Compare Drivers\n"
-        "7️⃣  Quantum Race Predictor (QRNG)\n"
-        "8️⃣  Exit\n",
+        "[bold red]🏎 F1 Quantum Race Strategist — Minimal Modular Edition[/bold red]",
         style="bold blue"
     ))
 
-def main():
     session, year, grand_prix, session_type = load_f1_session()
 
     while True:
-        display_menu()
-        option = Prompt.ask("Enter choice", choices=[str(i) for i in range(1, 9)])
-        
-        if option == "1":
-            driver_code = Prompt.ask("Enter driver code (e.g., HAM, VER, LEC)").upper()
-            sims = int(Prompt.ask("How many Monte-Carlo simulations per strategy?", default="500"))
-            safety_p = float(Prompt.ask("Safety car probability (0-1)?", default="0.06"))
-            simulate_strategies_full(driver_code, n_sim=sims, starting_compound="MEDIUM", safety_car_prob=safety_p, show_plot=True)
-        elif option == "2":
-            driver_code = Prompt.ask("Enter driver code (e.g., HAM, VER, LEC)").upper()
-            simulate_strategies_simple(driver_code)
-        elif option == "3":
+        console.print(Panel.fit(
+            "1️⃣ Monte-Carlo Strategy Simulation\n"
+            "2️⃣ Simple Strategy\n"
+            "3️⃣ Session Stats\n"
+            "4️⃣ Visualize Fastest Laps\n"
+            "5️⃣ Compare Drivers\n"
+            "6️⃣ Quantum Race Predictor\n"
+            "7️⃣ Exit",
+            style="bold white"
+        ))
+
+        choice = Prompt.ask("Option")
+
+        if choice == "1":
+            driver = Prompt.ask("Driver code").upper()
+            sims = int(Prompt.ask("Simulations?", default="500"))
+            safety = float(Prompt.ask("Safety Car Prob?", default="0.06"))
+            simulate_strategies_full(session, driver, sims, safety, grand_prix, year, session_type)
+
+        elif choice == "2":
+            driver = Prompt.ask("Driver code").upper()
+            simulate_strategies_simple(session, driver)
+
+        elif choice == "3":
             session_stats(session)
-        elif option == "4":
-            visualize_session(session)
-        elif option == "5":
-            explore_attributes(session)
-        elif option == "6":
-            compare_drivers(session)
-        elif option == "7":
+
+        elif choice == "4":
+            visualize_session(session, grand_prix, year, session_type)
+
+        elif choice == "5":
+            d1 = Prompt.ask("Driver 1").upper()
+            d2 = Prompt.ask("Driver 2").upper()
+            compare_drivers(session, grand_prix, year, session_type, d1, d2)
+
+        elif choice == "6":
             quantum_race_predictor()
-        elif option == "8":
-            console.print(Panel.fit("[bold red]🏁 Exiting F1 Realistic CLI. Goodbye![/bold red]"))
+
+        elif choice == "7":
+            console.print(Panel("[bold red]🏁 Exiting. Goodbye![/bold red]"))
             break
 
+
+if __name__ == "__main__":
+    main_menu()
